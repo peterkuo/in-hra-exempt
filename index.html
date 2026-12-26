@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="IN HRA Exemption Calc — offline Indian House Rent Allowance (Section 10(13A) / Rule 2A) minimum-of-3 tax exemption calculator with Metro 50% / Non-Metro 40% split and Landlord PAN > ₹1L/yr check.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IN HRA Exemption Calc">
+  <meta property="og:description" content="Calculate Indian HRA tax exemption under Section 10(13A) Rule 2A (Metro 50% / Non-Metro 40%) and check Landlord PAN > ₹1L/yr requirement offline.">
+  <title>IN HRA Exemption Calc</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">IN HRA Exemption Calc</strong>
+          <span class="region-badge" data-text="regionBadge">IN Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help & Rules" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Exempt HRA u/s 10(13A)</span>
+        <span id="statusPill" class="status-pill" data-status="exempt">Exempt HRA active</span>
+      </div>
+      <div class="hero-metric">
+        <output id="exemptValue" dir="ltr">₹0</output>
+        <span class="hero-unit" data-text="perYearUnit">/ yr</span>
+      </div>
+      <div id="exemptSub" class="sub-metric" dir="ltr"></div>
+      <div class="hero-foot">
+        <div class="foot-item">
+          <span class="muted" data-text="taxableHraLabel">Taxable HRA</span>
+          <strong id="taxableValue" class="num" dir="ltr">₹0</strong>
+        </div>
+        <div class="foot-item foot-pan">
+          <span class="muted" data-text="panCheckLabel">Landlord PAN (&gt; ₹1L/yr)</span>
+          <span id="panBadge" class="pan-badge" data-pan="required">Required</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="split-row">
+        <div class="field">
+          <span class="label" data-text="periodLabel">Input period</span>
+          <div class="seg-pair" role="group">
+            <button type="button" class="mode-btn" data-period="monthly" data-text="periodMonthly">Monthly</button>
+            <button type="button" class="mode-btn" data-period="annual" data-text="periodAnnual">Annual</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="cityTierLabel">City category (Rule 2A)</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="tier-btn" data-city="metro">
+            <strong data-text="cityMetro">Metro · 50%</strong>
+            <small data-text="cityMetroSub">Delhi, Mumbai, Kolkata, Chennai</small>
+          </button>
+          <button type="button" class="tier-btn" data-city="nonMetro">
+            <strong data-text="cityNonMetro">Non-Metro · 40%</strong>
+            <small data-text="cityNonMetroSub">Bengaluru, Hyderabad, Pune &amp; others</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="inputs-stack">
+        <div class="field">
+          <div class="label-row">
+            <label for="basicInput" class="label" data-text="basicLabel">Basic + DA (₹)</label>
+            <small id="basicAlt" class="muted num" dir="ltr"></small>
+          </div>
+          <div class="stepper">
+            <button id="basicDown" type="button" aria-label="Decrease Basic + DA">−</button>
+            <input id="basicInput" type="number" inputmode="numeric" min="0" max="100000000" step="1000" value="50000">
+            <button id="basicUp" type="button" aria-label="Increase Basic + DA">+</button>
+          </div>
+          <small class="hint" data-text="basicHint">Basic salary + Dearness Allowance (retirement part)</small>
+        </div>
+
+        <div class="num-grid">
+          <div class="field">
+            <div class="label-row">
+              <label for="hraInput" class="label" data-text="hraLabel">Actual HRA received (₹)</label>
+              <small id="hraAlt" class="muted num" dir="ltr"></small>
+            </div>
+            <div class="stepper">
+              <button id="hraDown" type="button" aria-label="Decrease HRA">−</button>
+              <input id="hraInput" type="number" inputmode="numeric" min="0" max="100000000" step="500" value="25000">
+              <button id="hraUp" type="button" aria-label="Increase HRA">+</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="rentInput" class="label" data-text="rentLabel">Actual rent paid (₹)</label>
+              <small id="rentAlt" class="muted num" dir="ltr"></small>
+            </div>
+            <div class="stepper">
+              <button id="rentDown" type="button" aria-label="Decrease Rent">−</button>
+              <input id="rentInput" type="number" inputmode="numeric" min="0" max="100000000" step="500" value="22000">
+              <button id="rentUp" type="button" aria-label="Increase Rent">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Rule 2A Minimum-of-3 Breakdown (Annual)</h2>
+        <span class="muted" data-text="chartBindingNote">Lowest bar determines exemption</span>
+      </div>
+
+      <div class="legs-list">
+        <div id="legRowHra" class="leg-row" data-binding="false">
+          <div class="leg-meta">
+            <span class="leg-name" data-text="legActualHra">1. Actual HRA received</span>
+            <span class="leg-right">
+              <span class="binding-pill" data-text="bindingTag" hidden>Lowest</span>
+              <strong id="legValHra" class="num" dir="ltr">₹0</strong>
+            </span>
+          </div>
+          <div class="leg-track"><div id="legBarHra" class="leg-fill"></div></div>
+        </div>
+
+        <div id="legRowRent" class="leg-row" data-binding="false">
+          <div class="leg-meta">
+            <span class="leg-name" data-text="legRentMinus10">2. Rent − 10% of Basic</span>
+            <span class="leg-right">
+              <span class="binding-pill" data-text="bindingTag" hidden>Lowest</span>
+              <strong id="legValRent" class="num" dir="ltr">₹0</strong>
+            </span>
+          </div>
+          <div class="leg-track"><div id="legBarRent" class="leg-fill"></div></div>
+        </div>
+
+        <div id="legRowCity" class="leg-row" data-binding="false">
+          <div class="leg-meta">
+            <span id="legCityName" class="leg-name" data-text="legCityCapMetro">3. 50% of Basic (Metro)</span>
+            <span class="leg-right">
+              <span class="binding-pill" data-text="bindingTag" hidden>Lowest</span>
+              <strong id="legValCity" class="num" dir="ltr">₹0</strong>
+            </span>
+          </div>
+          <div class="leg-track"><div id="legBarCity" class="leg-fill"></div></div>
+        </div>
+      </div>
+
+      <p id="insightText" class="insight-box"></p>
+      <p id="tdsNotice" class="tds-note" hidden data-text="insightTds194ib"></p>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" class="share-btn" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="ruleHeading">Section 10(13A) &amp; Rule 2A Rules</h3>
+      <p data-text="ruleFormula"></p>
+      <p data-text="ruleMetroNote"></p>
+      <p data-text="rulePanNote"></p>
+      <p data-text="ruleRegimeNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="in-hra-exempt.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=in-hra-exempt&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
