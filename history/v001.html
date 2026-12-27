@@ -1,0 +1,1552 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="IN HRA Exemption Calc — offline Indian House Rent Allowance (Section 10(13A) / Rule 2A) minimum-of-3 tax exemption calculator with Metro 50% / Non-Metro 40% split and Landlord PAN > ₹1L/yr check.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IN HRA Exemption Calc">
+  <meta property="og:description" content="Calculate Indian HRA tax exemption under Section 10(13A) Rule 2A (Metro 50% / Non-Metro 40%) and check Landlord PAN > ₹1L/yr requirement offline.">
+  <title>IN HRA Exemption Calc</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Noto Sans Devanagari", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 46rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 8px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="zero"] { background: var(--soft); color: var(--muted) }
+.status-pill[data-status="pan"] { background: var(--warn-soft); color: var(--warn) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#exemptValue {
+  font-size: clamp(2rem, 6.8vw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.hero-unit {
+  font-size: 0.95rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.sub-metric {
+  font-size: 0.92rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.foot-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pan-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.pan-badge[data-pan="optional"] { background: var(--accent-soft); color: var(--accent) }
+.pan-badge[data-pan="none"] { background: var(--soft); color: var(--muted) }
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+.hint { color: var(--muted); font-size: 0.78rem; line-height: 1.35 }
+
+.split-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.seg-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn, .tier-btn {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  min-height: 46px;
+  line-height: 1.25;
+}
+
+.mode-btn {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.tier-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  text-align: start;
+  min-height: 54px;
+}
+
+.tier-btn strong { font-size: 0.92rem }
+.tier-btn small { font-size: 0.73rem; color: var(--muted) }
+
+.mode-btn[aria-pressed="true"],
+.tier-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.tier-btn[aria-pressed="true"] small { color: #e6eee9 }
+
+.inputs-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.legs-list {
+  display: grid;
+  gap: 10px;
+}
+
+.leg-row {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  display: grid;
+  gap: 6px;
+}
+
+.leg-row[data-binding="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.leg-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.leg-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.leg-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.binding-pill[hidden] { display: none }
+.binding-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.leg-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.leg-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: #8aa396;
+  transition: width 0.16s ease;
+}
+
+.leg-row[data-binding="true"] .leg-fill {
+  background: var(--accent);
+}
+
+.insight-box {
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.83rem;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.tds-note[hidden] { display: none }
+.tds-note {
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .mode-row { grid-template-columns: 1fr }
+  .num-grid { grid-template-columns: 1fr }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.share-btn {
+  width: 100%;
+  margin-top: 12px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.help-section p {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 0.45rem;
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">IN HRA Exemption Calc</strong>
+          <span class="region-badge" data-text="regionBadge">IN Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help & Rules" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Exempt HRA u/s 10(13A)</span>
+        <span id="statusPill" class="status-pill" data-status="exempt">Exempt HRA active</span>
+      </div>
+      <div class="hero-metric">
+        <output id="exemptValue" dir="ltr">₹0</output>
+        <span class="hero-unit" data-text="perYearUnit">/ yr</span>
+      </div>
+      <div id="exemptSub" class="sub-metric" dir="ltr"></div>
+      <div class="hero-foot">
+        <div class="foot-item">
+          <span class="muted" data-text="taxableHraLabel">Taxable HRA</span>
+          <strong id="taxableValue" class="num" dir="ltr">₹0</strong>
+        </div>
+        <div class="foot-item foot-pan">
+          <span class="muted" data-text="panCheckLabel">Landlord PAN (&gt; ₹1L/yr)</span>
+          <span id="panBadge" class="pan-badge" data-pan="required">Required</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="split-row">
+        <div class="field">
+          <span class="label" data-text="periodLabel">Input period</span>
+          <div class="seg-pair" role="group">
+            <button type="button" class="mode-btn" data-period="monthly" data-text="periodMonthly">Monthly</button>
+            <button type="button" class="mode-btn" data-period="annual" data-text="periodAnnual">Annual</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="cityTierLabel">City category (Rule 2A)</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="tier-btn" data-city="metro">
+            <strong data-text="cityMetro">Metro · 50%</strong>
+            <small data-text="cityMetroSub">Delhi, Mumbai, Kolkata, Chennai</small>
+          </button>
+          <button type="button" class="tier-btn" data-city="nonMetro">
+            <strong data-text="cityNonMetro">Non-Metro · 40%</strong>
+            <small data-text="cityNonMetroSub">Bengaluru, Hyderabad, Pune &amp; others</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="inputs-stack">
+        <div class="field">
+          <div class="label-row">
+            <label for="basicInput" class="label" data-text="basicLabel">Basic + DA (₹)</label>
+            <small id="basicAlt" class="muted num" dir="ltr"></small>
+          </div>
+          <div class="stepper">
+            <button id="basicDown" type="button" aria-label="Decrease Basic + DA">−</button>
+            <input id="basicInput" type="number" inputmode="numeric" min="0" max="100000000" step="1000" value="50000">
+            <button id="basicUp" type="button" aria-label="Increase Basic + DA">+</button>
+          </div>
+          <small class="hint" data-text="basicHint">Basic salary + Dearness Allowance (retirement part)</small>
+        </div>
+
+        <div class="num-grid">
+          <div class="field">
+            <div class="label-row">
+              <label for="hraInput" class="label" data-text="hraLabel">Actual HRA received (₹)</label>
+              <small id="hraAlt" class="muted num" dir="ltr"></small>
+            </div>
+            <div class="stepper">
+              <button id="hraDown" type="button" aria-label="Decrease HRA">−</button>
+              <input id="hraInput" type="number" inputmode="numeric" min="0" max="100000000" step="500" value="25000">
+              <button id="hraUp" type="button" aria-label="Increase HRA">+</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="rentInput" class="label" data-text="rentLabel">Actual rent paid (₹)</label>
+              <small id="rentAlt" class="muted num" dir="ltr"></small>
+            </div>
+            <div class="stepper">
+              <button id="rentDown" type="button" aria-label="Decrease Rent">−</button>
+              <input id="rentInput" type="number" inputmode="numeric" min="0" max="100000000" step="500" value="22000">
+              <button id="rentUp" type="button" aria-label="Increase Rent">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Rule 2A Minimum-of-3 Breakdown (Annual)</h2>
+        <span class="muted" data-text="chartBindingNote">Lowest bar determines exemption</span>
+      </div>
+
+      <div class="legs-list">
+        <div id="legRowHra" class="leg-row" data-binding="false">
+          <div class="leg-meta">
+            <span class="leg-name" data-text="legActualHra">1. Actual HRA received</span>
+            <span class="leg-right">
+              <span class="binding-pill" data-text="bindingTag" hidden>Lowest</span>
+              <strong id="legValHra" class="num" dir="ltr">₹0</strong>
+            </span>
+          </div>
+          <div class="leg-track"><div id="legBarHra" class="leg-fill"></div></div>
+        </div>
+
+        <div id="legRowRent" class="leg-row" data-binding="false">
+          <div class="leg-meta">
+            <span class="leg-name" data-text="legRentMinus10">2. Rent − 10% of Basic</span>
+            <span class="leg-right">
+              <span class="binding-pill" data-text="bindingTag" hidden>Lowest</span>
+              <strong id="legValRent" class="num" dir="ltr">₹0</strong>
+            </span>
+          </div>
+          <div class="leg-track"><div id="legBarRent" class="leg-fill"></div></div>
+        </div>
+
+        <div id="legRowCity" class="leg-row" data-binding="false">
+          <div class="leg-meta">
+            <span id="legCityName" class="leg-name" data-text="legCityCapMetro">3. 50% of Basic (Metro)</span>
+            <span class="leg-right">
+              <span class="binding-pill" data-text="bindingTag" hidden>Lowest</span>
+              <strong id="legValCity" class="num" dir="ltr">₹0</strong>
+            </span>
+          </div>
+          <div class="leg-track"><div id="legBarCity" class="leg-fill"></div></div>
+        </div>
+      </div>
+
+      <p id="insightText" class="insight-box"></p>
+      <p id="tdsNotice" class="tds-note" hidden data-text="insightTds194ib"></p>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" class="share-btn" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="ruleHeading">Section 10(13A) &amp; Rule 2A Rules</h3>
+      <p data-text="ruleFormula"></p>
+      <p data-text="ruleMetroNote"></p>
+      <p data-text="rulePanNote"></p>
+      <p data-text="ruleRegimeNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=in-hra-exempt&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class India-specific app: UI supports native Hindi (hi) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "IN HRA Exemption Calc",
+    "regionBadge": "IN Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "heroLabel": "Exempt HRA u/s 10(13A)",
+    "perYearUnit": "/ yr",
+    "perMonthSub": "₹{monthly} / mo · {pct}% of HRA exempt",
+    "taxableHraLabel": "Taxable HRA",
+    "panCheckLabel": "Landlord PAN (> ₹1L/yr)",
+    "panRequired": "Required",
+    "panNotRequired": "Not mandatory",
+    "panNoRent": "No rent entered",
+    "statusExempt": "Exempt HRA active",
+    "statusZero": "Zero HRA exemption",
+    "statusPanWarn": "Landlord PAN required",
+    "periodLabel": "Input period",
+    "periodMonthly": "Monthly",
+    "periodAnnual": "Annual",
+    "cityTierLabel": "City category (Rule 2A)",
+    "cityMetro": "Metro · 50%",
+    "cityMetroSub": "Delhi, Mumbai, Kolkata, Chennai",
+    "cityNonMetro": "Non-Metro · 40%",
+    "cityNonMetroSub": "Bengaluru, Hyderabad, Pune & others",
+    "basicLabel": "Basic + DA (₹)",
+    "basicHint": "Basic salary + Dearness Allowance (retirement part)",
+    "hraLabel": "Actual HRA received (₹)",
+    "rentLabel": "Actual rent paid (₹)",
+    "chartTitle": "Rule 2A Minimum-of-3 Breakdown (Annual)",
+    "chartBindingNote": "Lowest bar determines exemption",
+    "legActualHra": "1. Actual HRA received",
+    "legRentMinus10": "2. Rent − 10% of Basic",
+    "legCityCapMetro": "3. 50% of Basic (Metro)",
+    "legCityCapNonMetro": "3. 40% of Basic (Non-Metro)",
+    "bindingTag": "Lowest",
+    "insightOptimal": "To claim max ₹{max} exemption, annual rent ≥ ₹{optRent} (₹{gap} more).",
+    "insightOptimalReached": "Full HRA cap reached under current Basic & City tier (Old Tax Regime only).",
+    "insightZeroRent": "Rent must exceed 10% of Basic (₹{tenPct}/yr) to generate HRA exemption.",
+    "insightTds194ib": "Note: Monthly rent exceeds ₹50,000 — Section 194-IB tenant TDS may apply.",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (India Sec. 10(13A) / Rule 2A, FY 2025–26 Old Tax Regime). Not official tax or legal advice.",
+    "ruleHeading": "Section 10(13A) & Rule 2A Rules",
+    "ruleFormula": "Exempt HRA is the lowest of: (1) Actual HRA received, (2) Rent paid minus 10% of Basic+DA, and (3) 50% of Basic+DA for Metro cities or 40% for Non-Metro cities.",
+    "ruleMetroNote": "Metro 50% applies strictly to Delhi, Mumbai, Kolkata, and Chennai under Income Tax Rule 2A. Tech hubs such as Bengaluru, Hyderabad, Pune, and Gurugram fall under 40% Non-Metro.",
+    "rulePanNote": "Landlord PAN Rule (CBDT Circular 8/2013 & Form 12BB): If total rent exceeds ₹1,00,000 in a financial year, landlord PAN is mandatory for employer TDS exemption.",
+    "ruleRegimeNote": "Old vs New Tax Regime: HRA exemption u/s 10(13A) is available only under the Old Tax Regime. It is not available under the New Tax Regime (Section 115BAC).",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built strictly for Indian salaried taxpayers (IN). Figures reflect Income Tax Act Section 10(13A), Rule 2A, and CBDT Form 12BB constants (FY 2025–26 / AY 2026–27) for local estimation only — verify Form 16 / ITR filings with your employer or Chartered Accountant.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "IN HRA Exemption Calc ({city})\nAnnual Basic+DA: ₹{basic} · HRA: ₹{hra} · Rent: ₹{rent}\nExempt HRA u/s 10(13A): ₹{exempt}/yr (₹{exemptMo}/mo)\nTaxable HRA: ₹{taxable}/yr\nLandlord PAN (> ₹1L/yr): {pan}"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appTitle": "HRA कर छूट कैलकुलेटर",
+    "regionBadge": "केवल भारत",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "नियम व सहायता",
+    "close": "बंद करें",
+    "share": "शेयर करें",
+    "shareCopied": "लिंक कॉपी किया गया।",
+    "shareFailed": "लिंक शेयर या कॉपी नहीं किया जा सका।",
+    "heroLabel": "धारा 10(13A) HRA कर छूट",
+    "perYearUnit": "/ वर्ष",
+    "perMonthSub": "₹{monthly} / माह · HRA का {pct}% कर-मुक्त",
+    "taxableHraLabel": "कर-योग्य HRA",
+    "panCheckLabel": "मकान मालिक PAN (> ₹1 लाख/वर्ष)",
+    "panRequired": "अनिवार्य",
+    "panNotRequired": "अनिवार्य नहीं",
+    "panNoRent": "किराया दर्ज नहीं",
+    "statusExempt": "HRA छूट लागू",
+    "statusZero": "कोई छूट नहीं (शून्य)",
+    "statusPanWarn": "मकान मालिक PAN आवश्यक",
+    "periodLabel": "इनपुट अवधि",
+    "periodMonthly": "मासिक",
+    "periodAnnual": "वार्षिक",
+    "cityTierLabel": "शहर श्रेणी (Rule 2A)",
+    "cityMetro": "मेट्रो · 50%",
+    "cityMetroSub": "दिल्ली, मुंबई, कोलकाता, चेन्नई",
+    "cityNonMetro": "नॉन-मेट्रो · 40%",
+    "cityNonMetroSub": "बेंगलुरु, हैदराबाद, पुणे व अन्य",
+    "basicLabel": "बेसिक + DA (₹)",
+    "basicHint": "मूल वेतन + महंगाई भत्ता (सेवानिवृत्ति भाग)",
+    "hraLabel": "प्राप्त वास्तविक HRA (₹)",
+    "rentLabel": "दिया गया वास्तविक किराया (₹)",
+    "chartTitle": "नियम 2A न्यूनतम-3 तुलना (वार्षिक)",
+    "chartBindingNote": "तीनों में सबसे कम राशि छूट तय करती है",
+    "legActualHra": "1. प्राप्त वास्तविक HRA",
+    "legRentMinus10": "2. किराया − बेसिक का 10%",
+    "legCityCapMetro": "3. बेसिक का 50% (मेट्रो)",
+    "legCityCapNonMetro": "3. बेसिक का 40% (नॉन-मेट्रो)",
+    "bindingTag": "न्यूनतम",
+    "insightOptimal": "अधिकतम ₹{max} छूट पाने के लिए वार्षिक किराया ≥ ₹{optRent} होना चाहिए (₹{gap} अधिक)।",
+    "insightOptimalReached": "वर्तमान बेसिक व शहर श्रेणी में अधिकतम संभव छूट मिल रही है (केवल पुरानी कर व्यवस्था)।",
+    "insightZeroRent": "HRA छूट के लिए किराया बेसिक के 10% (₹{tenPct}/वर्ष) से अधिक होना ज़रूरी है।",
+    "insightTds194ib": "ध्यान दें: मासिक किराया ₹50,000 से अधिक है — धारा 194-IB के तहत किरायेदार TDS लागू हो सकता है।",
+    "copySummary": "सारांश कॉपी करें",
+    "reset": "रीसेट",
+    "copied": "सारांश क्लिपबोर्ड पर कॉपी हो गया।",
+    "copyFallback": "कॉपी विफल। कृपया स्क्रीन से चुनकर कॉपी करें।",
+    "resetDone": "मान रीसेट किए गए।",
+    "undo": "पूर्ववत करें",
+    "disclaimerShort": "केवल स्थानीय अनुमान हेतु (भारत धारा 10(13A) / नियम 2A, वित्त वर्ष 2025–26 पुरानी कर व्यवस्था)। आधिकारिक कर या कानूनी सलाह नहीं।",
+    "ruleHeading": "धारा 10(13A) और नियम 2A के प्रमुख नियम",
+    "ruleFormula": "कर-मुक्त HRA इन तीनों में सबसे कम राशि होती है: (1) प्राप्त वास्तविक HRA, (2) दिया गया किराया घटा बेसिक+DA का 10%, और (3) मेट्रो शहरों में बेसिक+DA का 50% या अन्य शहरों में 40%।",
+    "ruleMetroNote": "आयकर नियम 2A के तहत 50% मेट्रो श्रेणी में केवल दिल्ली, मुंबई, कोलकाता और चेन्नई शामिल हैं। बेंगलुरु, हैदराबाद, पुणे और गुरुग्राम 40% नॉन-मेट्रो श्रेणी में आते हैं।",
+    "rulePanNote": "मकान मालिक PAN नियम (CBDT परिपत्र 8/2013 व फॉर्म 12BB): यदि वित्त वर्ष में कुल किराया ₹1,00,000 से अधिक है, तो नियोक्ता से TDS छूट के लिए मकान मालिक का PAN देना अनिवार्य है।",
+    "ruleRegimeNote": "पुरानी बनाम नई कर व्यवस्था: धारा 10(13A) के तहत HRA छूट केवल पुरानी कर व्यवस्था (Old Tax Regime) में उपलब्ध है; नई कर व्यवस्था (धारा 115BAC) में नहीं।",
+    "regionHeading": "लागू क्षेत्र व अस्वीकरण",
+    "regionNotice": "विशेष रूप से भारतीय वेतनभोगी करदाताओं (IN) के लिए निर्मित। आंकड़े आयकर अधिनियम धारा 10(13A), नियम 2A और CBDT फॉर्म 12BB (FY 2025–26 / AY 2026–27) पर आधारित स्थानीय अनुमान हैं — फॉर्म 16 या ITR दाखिल करने से पहले नियोक्ता या चार्टर्ड अकाउंटेंट से पुष्टि करें।",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "moreApps": "TaiOne के अन्य ऐप ↗",
+    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "summaryTemplate": "HRA कर छूट कैलकुलेटर ({city})\nवार्षिक बेसिक+DA: ₹{basic} · HRA: ₹{hra} · किराया: ₹{rent}\nकर-मुक्त HRA u/s 10(13A): ₹{exempt}/वर्ष (₹{exemptMo}/माह)\nकर-योग्य HRA: ₹{taxable}/वर्ष\nमकान मालिक PAN (> ₹1 लाख/वर्ष): {pan}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Income Tax Act, 1961 — Section 10(13A) read with Rule 2A (Old Tax Regime).
+// CBDT Circular No. 8/2013 & Rule 26C (Form 12BB): Landlord PAN mandatory if annual rent > ₹1,00,000.
+// Section 194-IB: Tenant TDS check if monthly rent > ₹50,000.
+const PAN_ANNUAL_THRESHOLD = 100000;
+const TDS_194IB_MONTHLY_THRESHOLD = 50000;
+const MAX_AMOUNT = 100000000;
+
+const DEFAULT_CONFIG = Object.freeze({
+  schemaVersion: 1,
+  period: 'monthly',
+  cityTier: 'metro',
+  annualBasic: 600000,
+  annualHra: 300000,
+  annualRent: 264000
+});
+
+function clampAmount(val, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n) || n < 0) return fallback;
+  return Math.min(MAX_AMOUNT, Math.round(n));
+}
+
+function normalizeConfig(raw = {}) {
+  const source = raw && typeof raw === 'object' ? raw : {};
+  return {
+    schemaVersion: 1,
+    period: source.period === 'annual' ? 'annual' : 'monthly',
+    cityTier: source.cityTier === 'nonMetro' ? 'nonMetro' : 'metro',
+    annualBasic: clampAmount(source.annualBasic, DEFAULT_CONFIG.annualBasic),
+    annualHra: clampAmount(source.annualHra, DEFAULT_CONFIG.annualHra),
+    annualRent: clampAmount(source.annualRent, DEFAULT_CONFIG.annualRent)
+  };
+}
+
+function computeHraExemption(rawConfig = {}) {
+  const config = normalizeConfig(rawConfig);
+  const { annualBasic, annualHra, annualRent, cityTier } = config;
+
+  const leg1ActualHra = annualHra;
+  const tenPercentBasic = annualBasic * 0.10;
+  const leg2RentMinus10Pct = Math.max(0, annualRent - tenPercentBasic);
+  const cityRate = cityTier === 'metro' ? 0.50 : 0.40;
+  const leg3CityCap = annualBasic * cityRate;
+
+  const exemptAnnual = Math.min(leg1ActualHra, leg2RentMinus10Pct, leg3CityCap);
+  const taxableAnnual = Math.max(0, annualHra - exemptAnnual);
+
+  const legs = [
+    { key: 'hra', annual: leg1ActualHra },
+    { key: 'rent', annual: leg2RentMinus10Pct },
+    { key: 'city', annual: leg3CityCap }
+  ];
+
+  let bindingLeg = 'hra';
+  const bindingLegs = [];
+  if (annualHra === 0) {
+    bindingLeg = 'hra';
+    bindingLegs.push('hra');
+  } else {
+    for (const leg of legs) {
+      if (Math.abs(leg.annual - exemptAnnual) < 0.01) {
+        bindingLegs.push(leg.key);
+      }
+    }
+    if (bindingLegs.includes('rent')) bindingLeg = 'rent';
+    else if (bindingLegs.includes('hra')) bindingLeg = 'hra';
+    else if (bindingLegs.includes('city')) bindingLeg = 'city';
+  }
+
+  const maxPossibleExemptAnnual = Math.min(leg1ActualHra, leg3CityCap);
+  const optimalAnnualRent = maxPossibleExemptAnnual > 0 ? maxPossibleExemptAnnual + tenPercentBasic : 0;
+  const rentGapAnnual = Math.max(0, optimalAnnualRent - annualRent);
+
+  const panRequired = annualRent > PAN_ANNUAL_THRESHOLD;
+  const monthlyRent = annualRent / 12;
+  const tds194IBApplies = monthlyRent > TDS_194IB_MONTHLY_THRESHOLD;
+  const effectiveExemptPct = annualHra > 0 ? (exemptAnnual / annualHra) * 100 : 0;
+
+  return {
+    config,
+    cityRate,
+    tenPercentBasic,
+    leg1ActualHra,
+    leg2RentMinus10Pct,
+    leg3CityCap,
+    exemptAnnual,
+    exemptMonthly: exemptAnnual / 12,
+    taxableAnnual,
+    taxableMonthly: taxableAnnual / 12,
+    bindingLeg,
+    bindingLegs,
+    maxPossibleExemptAnnual,
+    optimalAnnualRent,
+    rentGapAnnual,
+    panRequired,
+    hasRent: annualRent > 0,
+    tds194IBApplies,
+    effectiveExemptPct
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    PAN_ANNUAL_THRESHOLD,
+    TDS_194IB_MONTHLY_THRESHOLD,
+    DEFAULT_CONFIG,
+    normalizeConfig,
+    computeHraExemption
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'in-hra-exempt.language';
+const stateKey = 'in-hra-exempt.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:in-hra-exempt:v001:' + stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_CONFIG);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_CONFIG);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_CONFIG);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:in-hra-exempt:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:in-hra-exempt:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+const inrFmt = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+function formatINR(amount) {
+  return '₹' + inrFmt.format(Math.round(amount));
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'in-hra-exempt', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:in-hra-exempt:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:in-hra-exempt:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function updateLegRow(rowId, valId, barId, amount, maxVal, isBinding) {
+  const row = el(rowId);
+  const valNode = el(valId);
+  const barNode = el(barId);
+  if (!row || !valNode || !barNode) return;
+  row.dataset.binding = String(isBinding);
+  const pill = row.querySelector('.binding-pill');
+  if (pill) pill.hidden = !isBinding;
+  valNode.textContent = formatINR(amount);
+  const pct = maxVal > 0 ? Math.min(100, Math.max(0, (amount / maxVal) * 100)) : 0;
+  barNode.style.width = pct.toFixed(1) + '%';
+}
+
+function render() {
+  const t = messages[currentLang()];
+  const res = computeHraExemption(state);
+  state = res.config;
+
+  // Hero card
+  el('exemptValue').textContent = formatINR(res.exemptAnnual);
+  el('exemptSub').textContent = t.perMonthSub
+    .replace('{monthly}', inrFmt.format(Math.round(res.exemptMonthly)))
+    .replace('{pct}', String(Math.round(res.effectiveExemptPct)));
+  el('taxableValue').textContent = formatINR(res.taxableAnnual);
+
+  const statusPill = el('statusPill');
+  if (res.exemptAnnual <= 0) {
+    statusPill.dataset.status = 'zero';
+    statusPill.textContent = t.statusZero;
+  } else if (res.panRequired) {
+    statusPill.dataset.status = 'pan';
+    statusPill.textContent = t.statusPanWarn;
+  } else {
+    statusPill.dataset.status = 'exempt';
+    statusPill.textContent = t.statusExempt;
+  }
+
+  const panBadge = el('panBadge');
+  if (!res.hasRent) {
+    panBadge.dataset.pan = 'none';
+    panBadge.textContent = t.panNoRent;
+  } else if (res.panRequired) {
+    panBadge.dataset.pan = 'required';
+    panBadge.textContent = t.panRequired;
+  } else {
+    panBadge.dataset.pan = 'optional';
+    panBadge.textContent = t.panNotRequired;
+  }
+
+  // Segmented controls
+  for (const btn of document.querySelectorAll('[data-period]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.period === state.period));
+  }
+  for (const btn of document.querySelectorAll('[data-city]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.city === state.cityTier));
+  }
+
+  // Sync numeric inputs with current period
+  const isAnnual = state.period === 'annual';
+  const factor = isAnnual ? 1 : 12;
+  const syncInput = (inputId, altId, annualVal, stepMonthly, stepAnnual) => {
+    const input = el(inputId);
+    const displayVal = isAnnual ? annualVal : Math.round(annualVal / 12);
+    if (document.activeElement !== input) input.value = String(displayVal);
+    input.step = String(isAnnual ? stepAnnual : stepMonthly);
+    el(altId).textContent = isAnnual
+      ? formatINR(annualVal / 12) + ' / mo'
+      : formatINR(annualVal) + ' / yr';
+  };
+  syncInput('basicInput', 'basicAlt', state.annualBasic, 1000, 12000);
+  syncInput('hraInput', 'hraAlt', state.annualHra, 500, 6000);
+  syncInput('rentInput', 'rentAlt', state.annualRent, 500, 6000);
+
+  // Rule 2A 3-leg comparison bars
+  el('legCityName').textContent = state.cityTier === 'metro' ? t.legCityCapMetro : t.legCityCapNonMetro;
+  const maxLeg = Math.max(1, res.leg1ActualHra, res.leg2RentMinus10Pct, res.leg3CityCap);
+  updateLegRow('legRowHra', 'legValHra', 'legBarHra', res.leg1ActualHra, maxLeg, res.bindingLeg === 'hra');
+  updateLegRow('legRowRent', 'legValRent', 'legBarRent', res.leg2RentMinus10Pct, maxLeg, res.bindingLeg === 'rent');
+  updateLegRow('legRowCity', 'legValCity', 'legBarCity', res.leg3CityCap, maxLeg, res.bindingLeg === 'city');
+
+  // Insight box
+  const insight = el('insightText');
+  if (res.annualHra <= 0 || res.maxPossibleExemptAnnual <= 0) {
+    insight.textContent = t.insightZeroRent.replace('{tenPct}', inrFmt.format(Math.round(res.tenPercentBasic)));
+  } else if (res.exemptAnnual <= 0) {
+    insight.textContent = t.insightZeroRent.replace('{tenPct}', inrFmt.format(Math.round(res.tenPercentBasic)));
+  } else if (res.rentGapAnnual > 0) {
+    insight.textContent = t.insightOptimal
+      .replace('{max}', inrFmt.format(Math.round(res.maxPossibleExemptAnnual)))
+      .replace('{optRent}', inrFmt.format(Math.round(res.optimalAnnualRent)))
+      .replace('{gap}', inrFmt.format(Math.round(res.rentGapAnnual)));
+  } else {
+    insight.textContent = t.insightOptimalReached;
+  }
+
+  const tdsNotice = el('tdsNotice');
+  tdsNotice.hidden = !res.tds194IBApplies;
+  void factor;
+}
+
+// Event wiring
+for (const btn of document.querySelectorAll('[data-period]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, period: btn.dataset.period });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-city]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, cityTier: btn.dataset.city });
+    saveState();
+    render();
+  };
+}
+
+function wireMoneyField(inputId, downId, upId, fieldKey, stepMonthly, stepAnnual) {
+  const input = el(inputId);
+  const applyDisplayed = displayed => {
+    const clean = Math.max(0, Number(displayed) || 0);
+    const annual = state.period === 'annual' ? clean : clean * 12;
+    state = normalizeConfig({ ...state, [fieldKey]: annual });
+    saveState();
+    render();
+  };
+  el(downId).onclick = () => {
+    const delta = state.period === 'annual' ? stepAnnual : stepMonthly;
+    const current = state.period === 'annual' ? state[fieldKey] : Math.round(state[fieldKey] / 12);
+    applyDisplayed(Math.max(0, current - delta));
+  };
+  el(upId).onclick = () => {
+    const delta = state.period === 'annual' ? stepAnnual : stepMonthly;
+    const current = state.period === 'annual' ? state[fieldKey] : Math.round(state[fieldKey] / 12);
+    applyDisplayed(current + delta);
+  };
+  input.oninput = () => {
+    const v = Number(input.value);
+    if (Number.isFinite(v) && v >= 0) applyDisplayed(v);
+  };
+  input.onblur = () => {
+    input.value = String(state.period === 'annual' ? state[fieldKey] : Math.round(state[fieldKey] / 12));
+  };
+}
+
+wireMoneyField('basicInput', 'basicDown', 'basicUp', 'annualBasic', 5000, 50000);
+wireMoneyField('hraInput', 'hraDown', 'hraUp', 'annualHra', 2000, 20000);
+wireMoneyField('rentInput', 'rentDown', 'rentUp', 'annualRent', 2000, 20000);
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = computeHraExemption(state);
+  const panLabel = !res.hasRent ? t.panNoRent : res.panRequired ? t.panRequired : t.panNotRequired;
+  const text = t.summaryTemplate
+    .replace('{city}', state.cityTier === 'metro' ? t.cityMetro : t.cityNonMetro)
+    .replace('{basic}', inrFmt.format(Math.round(state.annualBasic)))
+    .replace('{hra}', inrFmt.format(Math.round(state.annualHra)))
+    .replace('{rent}', inrFmt.format(Math.round(state.annualRent)))
+    .replace('{exempt}', inrFmt.format(Math.round(res.exemptAnnual)))
+    .replace('{exemptMo}', inrFmt.format(Math.round(res.exemptMonthly)))
+    .replace('{taxable}', inrFmt.format(Math.round(res.taxableAnnual)))
+    .replace('{pan}', panLabel);
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+      return;
+    }
+  } catch {}
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? t.copied : t.copyFallback);
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_CONFIG);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'in-hra-exempt-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
