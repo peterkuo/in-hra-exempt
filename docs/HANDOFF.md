@@ -48,3 +48,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs in-hra-exempt
 ## 已知限制與下一步
 - 本試算假設全年度薪資、房租與居住城市類別固定；若年度中調薪或搬遷，實務上須依 Rule 2A 按月分段計算。
 - 待轉正（移除 `Beta` 標記）前須補齊全 18 語系 UI 與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T02:13:20.324Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/in-hra-exempt（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/in-hra-exempt/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs in-hra-exempt --sync --queue` 投遞至 `webApps` 待合批收錄。
