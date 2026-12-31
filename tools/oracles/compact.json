@@ -1,0 +1,144 @@
+{
+  "appId": "in-hra-exempt",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "annualBasicDaInr": "600000.00",
+    "annualHraReceivedInr": "240000.00",
+    "annualRentPaidInr": "240000.00",
+    "isMetroCity": "true",
+    "taxRegime": "old"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "grouped": [
+        "600,000.00",
+        null
+      ],
+      "min": "100",
+      "max": "50000000000",
+      "extra": [
+        ["600000", 60000000],
+        ["600000.00", 60000000],
+        ["123456.78", 12345678],
+        ["-1.00", null],
+        ["600000.123", null]
+      ],
+      "basis": "IN-HRA-BASIC: Strict positive INR Basic+DA parser (1.00..500000000.00, 2dp paise, ungrouped, unsigned)"
+    },
+    "fields": {
+      "annualBasicDaField": {
+        "field": "annualBasicDaInr",
+        "outputId": "cap3CityCapInr",
+        "evaluationDate": "2026-06-01",
+        "valid": ["600000.00", 30000000],
+        "cases": [["", null], ["0.00", null], ["-100.00", null], ["500000000.01", null], ["600,000.00", null], ["600000.123", null]],
+        "basis": "Annual Basic + DA in INR (1.00..500000000.00, ungrouped, <=2dp)"
+      },
+      "annualHraField": {
+        "field": "annualHraReceivedInr",
+        "outputId": "cap1ActualHraInr",
+        "evaluationDate": "2026-06-01",
+        "valid": ["150000.00", 15000000],
+        "cases": [["", null], ["-1.00", null], ["500000000.01", null], ["240,000.00", null], ["240000.123", null]],
+        "basis": "Annual HRA received in INR (0.00..500000000.00, ungrouped, <=2dp)"
+      },
+      "annualRentField": {
+        "field": "annualRentPaidInr",
+        "outputId": "cap2RentMinus10Inr",
+        "evaluationDate": "2026-06-01",
+        "valid": ["240000.00", 18000000],
+        "cases": [["", null], ["-1.00", null], ["500000000.01", null], ["240,000.00", null], ["240000.123", null]],
+        "basis": "Annual rent paid in INR (0.00..500000000.00, ungrouped, <=2dp)"
+      },
+      "isMetroCityField": {
+        "field": "isMetroCity",
+        "outputId": "cityRatePct",
+        "evaluationDate": "2026-06-01",
+        "valid": ["false", 40],
+        "cases": [["", null], ["metro", null], ["yes", null]],
+        "basis": "Rule 2A Metro city enum (true / false)"
+      },
+      "taxRegimeField": {
+        "field": "taxRegime",
+        "outputId": "exemptHraInr",
+        "evaluationDate": "2026-06-01",
+        "valid": ["new", 0],
+        "cases": [["", null], ["default", null], ["115bac", null]],
+        "basis": "Tax regime enum (old / new — Sec 115BAC disallows HRA exemption)"
+      }
+    },
+    "boundaries": {
+      "rent10PctThreshold": {
+        "field": "annualRentPaidInr",
+        "outputId": "exemptHraInr",
+        "evaluationDate": "2026-06-01",
+        "before": ["59999.99", 0],
+        "at": ["60000.00", 0],
+        "after": ["60000.01", 1],
+        "basis": "Rule 2A 10% Basic+DA threshold (₹60,000 on ₹6,00,000 Basic): <= ₹60,000 yields ₹0 exempt; ₹60,000.01 yields ₹0.01 exempt"
+      },
+      "landlordPanCliff": {
+        "field": "annualRentPaidInr",
+        "outputId": "landlordPanRequired",
+        "evaluationDate": "2026-06-01",
+        "before": ["99999.99", false],
+        "at": ["100000.00", false],
+        "after": ["100000.01", true],
+        "basis": "CBDT Circular 8/2013 & Form 12BB: Landlord PAN mandatory strictly when annual rent > ₹1,00,000.00"
+      },
+      "tds194IbCliff": {
+        "field": "annualRentPaidInr",
+        "outputId": "tds194IbFlag",
+        "evaluationDate": "2026-06-01",
+        "before": ["599999.99", false],
+        "at": ["600000.00", false],
+        "after": ["600000.01", true],
+        "basis": "Section 194-IB tenant TDS note: triggered strictly when annual rent > ₹6,00,000.00 (> ₹50,000/month)"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: Metro Old Regime (Basic 6L, HRA 2.4L, Rent 2.4L)", {}, {"cap1ActualHraInr": 24000000, "cap2RentMinus10Inr": 18000000, "cap3CityCapInr": 30000000, "exemptHraInr": 18000000, "taxableHraInr": 6000000, "monthlyExemptHraInr": 1500000, "monthlyTaxableHraInr": 500000, "exemptPctBps": 7500, "landlordPanRequired": true, "tds194IbFlag": false, "isNewRegimeDisallowed": false}, "min(2.4L, 2.4L-0.6L=1.8L, 50%*6L=3.0L) = 1.8L exempt, 0.6L taxable"],
+    ["O02", "LAW-SPEC Case 2: Non-Metro 40% cap binds (Basic 6L, HRA 3L, Rent 3.6L)", {"annualHraReceivedInr": "300000.00", "annualRentPaidInr": "360000.00", "isMetroCity": "false"}, {"cap1ActualHraInr": 30000000, "cap2RentMinus10Inr": 30000000, "cap3CityCapInr": 24000000, "exemptHraInr": 24000000, "taxableHraInr": 6000000, "monthlyExemptHraInr": 2000000, "cityRatePct": 40, "exemptPctBps": 8000, "landlordPanRequired": true}, "min(3.0L, 3.6L-0.6L=3.0L, 40%*6L=2.4L) = 2.4L exempt, 0.6L taxable"],
+    ["O03", "LAW-SPEC Case 3: Actual HRA cap binds (Basic 6L, HRA 1.5L, Rent 3L, Metro)", {"annualHraReceivedInr": "150000.00", "annualRentPaidInr": "300000.00"}, {"cap1ActualHraInr": 15000000, "cap2RentMinus10Inr": 24000000, "cap3CityCapInr": 30000000, "exemptHraInr": 15000000, "taxableHraInr": 0, "exemptPctBps": 10000, "rentGapForMaxExemptInr": 0}, "min(1.5L, 2.4L, 3.0L) = 1.5L exempt, 0 taxable"],
+    ["O04", "LAW-SPEC Case 4: Rent <= 10% Basic (Basic 6L, HRA 2L, Rent 50k)", {"annualHraReceivedInr": "200000.00", "annualRentPaidInr": "50000.00"}, {"cap1ActualHraInr": 20000000, "cap2RentMinus10Inr": 0, "cap3CityCapInr": 30000000, "exemptHraInr": 0, "taxableHraInr": 20000000, "exemptPctBps": 0, "landlordPanRequired": false}, "Rent 50k < 10% Basic (60k) -> cap2=0 -> ₹0 exempt, ₹2,00,000 taxable"],
+    ["O05", "LAW-SPEC Case 5: New Tax Regime (Sec 115BAC) disallows HRA exemption", {"taxRegime": "new"}, {"exemptHraInr": 0, "taxableHraInr": 24000000, "monthlyExemptHraInr": 0, "monthlyTaxableHraInr": 2000000, "exemptPctBps": 0, "maxPossibleExemptInr": 0, "optimalAnnualRentInr": 0, "isNewRegimeDisallowed": true, "landlordPanRequired": true}, "New Tax Regime u/s 115BAC disallows Sec 10(13A) -> ₹0 exempt, full ₹2.4L taxable"],
+    ["O06", "New Tax Regime Non-Metro high salary & exact ₹6L rent", {"annualBasicDaInr": "1200000.00", "annualHraReceivedInr": "480000.00", "annualRentPaidInr": "600000.00", "isMetroCity": "false", "taxRegime": "new"}, {"exemptHraInr": 0, "taxableHraInr": 48000000, "isNewRegimeDisallowed": true, "landlordPanRequired": true, "tds194IbFlag": false}, "New regime forces ₹0 exempt regardless of rent; ₹6L exact does not trigger 194-IB"],
+    ["O07", "New Tax Regime with ₹0 HRA received", {"annualHraReceivedInr": "0.00", "taxRegime": "new"}, {"exemptHraInr": 0, "taxableHraInr": 0, "exemptPctBps": 0, "isNewRegimeDisallowed": true}, "Zero HRA under New Regime yields ₹0 exempt and ₹0 taxable"],
+    ["O08", "Exact 10% Basic rent boundary (₹60,000.00 on ₹6L Basic)", {"annualRentPaidInr": "60000.00"}, {"tenPercentBasicInr": 6000000, "cap2RentMinus10Inr": 0, "exemptHraInr": 0, "taxableHraInr": 24000000, "landlordPanRequired": false}, "Rent == 10% Basic -> cap2=0 -> ₹0 exempt"],
+    ["O09", "1 paisa above 10% Basic rent boundary (₹60,000.01)", {"annualRentPaidInr": "60000.01"}, {"cap2RentMinus10Inr": 1, "exemptHraInr": 1, "taxableHraInr": 23999999}, "Rent 60,000.01 - 60,000.00 = ₹0.01 (1 paisa) exempt"],
+    ["O10", "1 paisa below 10% Basic rent boundary (₹59,999.99)", {"annualRentPaidInr": "59999.99"}, {"cap2RentMinus10Inr": 0, "exemptHraInr": 0, "taxableHraInr": 24000000}, "Rent 59,999.99 < 60,000.00 -> cap2 clamped at 0"],
+    ["O11", "Landlord PAN exact boundary ₹1,00,000.00/yr", {"annualRentPaidInr": "100000.00"}, {"cap2RentMinus10Inr": 4000000, "exemptHraInr": 4000000, "taxableHraInr": 20000000, "landlordPanRequired": false}, "₹1,00,000.00 exact does NOT exceed ₹1L -> landlordPanRequired=false"],
+    ["O12", "Landlord PAN cliff ₹1,00,000.01/yr", {"annualRentPaidInr": "100000.01"}, {"cap2RentMinus10Inr": 4000001, "exemptHraInr": 4000001, "taxableHraInr": 19999999, "landlordPanRequired": true}, "₹1,00,000.01 > ₹1L -> landlordPanRequired=true"],
+    ["O13", "Landlord PAN ₹99,999.99/yr (below cliff)", {"annualRentPaidInr": "99999.99"}, {"cap2RentMinus10Inr": 3999999, "exemptHraInr": 3999999, "landlordPanRequired": false}, "₹99,999.99 <= ₹1L -> landlordPanRequired=false"],
+    ["O14", "Sec 194-IB exact boundary ₹6,00,000.00/yr (₹50k/mo)", {"annualBasicDaInr": "1500000.00", "annualHraReceivedInr": "600000.00", "annualRentPaidInr": "600000.00"}, {"cap2RentMinus10Inr": 45000000, "exemptHraInr": 45000000, "taxableHraInr": 15000000, "tds194IbFlag": false, "landlordPanRequired": true}, "6L - 1.5L = 4.5L exempt; ₹6L exact (₹50k/mo) -> tds194IbFlag=false"],
+    ["O15", "Sec 194-IB cliff ₹6,00,000.01/yr (> ₹50k/mo)", {"annualBasicDaInr": "1500000.00", "annualHraReceivedInr": "600000.00", "annualRentPaidInr": "600000.01"}, {"cap2RentMinus10Inr": 45000001, "exemptHraInr": 45000001, "taxableHraInr": 14999999, "tds194IbFlag": true}, "₹6,00,000.01 > ₹6L -> tds194IbFlag=true"],
+    ["O16", "Zero rent paid (own house / parents without rent)", {"annualRentPaidInr": "0.00"}, {"cap2RentMinus10Inr": 0, "exemptHraInr": 0, "taxableHraInr": 24000000, "landlordPanRequired": false, "tds194IbFlag": false}, "₹0 rent -> ₹0 exempt, full HRA taxable"],
+    ["O17", "Zero HRA received from employer", {"annualHraReceivedInr": "0.00"}, {"cap1ActualHraInr": 0, "exemptHraInr": 0, "taxableHraInr": 0, "exemptPctBps": 0, "maxPossibleExemptInr": 0, "optimalAnnualRentInr": 0, "rentGapForMaxExemptInr": 0}, "₹0 HRA -> ₹0 exempt and ₹0 taxable"],
+    ["O18", "Metro 50% city cap binds (Basic 6L, HRA 3.5L, Rent 4.2L)", {"annualHraReceivedInr": "350000.00", "annualRentPaidInr": "420000.00"}, {"cap1ActualHraInr": 35000000, "cap2RentMinus10Inr": 36000000, "cap3CityCapInr": 30000000, "exemptHraInr": 30000000, "taxableHraInr": 5000000, "cityRatePct": 50}, "min(3.5L, 3.6L, 3.0L) = 3.0L exempt"],
+    ["O19", "Non-Metro 40% city cap binds (Basic 10L, HRA 5L, Rent 6L)", {"annualBasicDaInr": "1000000.00", "annualHraReceivedInr": "500000.00", "annualRentPaidInr": "600000.00", "isMetroCity": "false"}, {"cap1ActualHraInr": 50000000, "cap2RentMinus10Inr": 50000000, "cap3CityCapInr": 40000000, "exemptHraInr": 40000000, "taxableHraInr": 10000000, "exemptPctBps": 8000, "cityRatePct": 40}, "min(5L, 5L, 4L) = 4L exempt"],
+    ["O20", "Three-way exact tie Metro (Basic 10L, HRA 5L, Rent 6L)", {"annualBasicDaInr": "1000000.00", "annualHraReceivedInr": "500000.00", "annualRentPaidInr": "600000.00", "isMetroCity": "true"}, {"cap1ActualHraInr": 50000000, "cap2RentMinus10Inr": 50000000, "cap3CityCapInr": 50000000, "exemptHraInr": 50000000, "taxableHraInr": 0, "exemptPctBps": 10000, "optimalAnnualRentInr": 60000000, "rentGapForMaxExemptInr": 0}, "All 3 legs equal 5L -> 100% exempt, 0 rent gap"],
+    ["O21", "Three-way exact tie Non-Metro (Basic 10L, HRA 4L, Rent 5L)", {"annualBasicDaInr": "1000000.00", "annualHraReceivedInr": "400000.00", "annualRentPaidInr": "500000.00", "isMetroCity": "false"}, {"cap1ActualHraInr": 40000000, "cap2RentMinus10Inr": 40000000, "cap3CityCapInr": 40000000, "exemptHraInr": 40000000, "taxableHraInr": 0, "exemptPctBps": 10000, "optimalAnnualRentInr": 50000000, "rentGapForMaxExemptInr": 0}, "All 3 legs equal 4L -> 100% exempt, 0 rent gap"],
+    ["O22", "Bengaluru (Non-Metro 40%) senior engineer (Basic 18L, HRA 7.2L, Rent 6.6L)", {"annualBasicDaInr": "1800000.00", "annualHraReceivedInr": "720000.00", "annualRentPaidInr": "660000.00", "isMetroCity": "false"}, {"cap1ActualHraInr": 72000000, "cap2RentMinus10Inr": 48000000, "cap3CityCapInr": 72000000, "exemptHraInr": 48000000, "taxableHraInr": 24000000, "monthlyExemptHraInr": 4000000, "tds194IbFlag": true, "rentGapForMaxExemptInr": 24000000}, "min(7.2L, 4.8L, 7.2L) = 4.8L exempt; 6.6L rent triggers 194-IB"],
+    ["O23", "Mumbai (Metro 50%) executive (Basic 24L, HRA 12L, Rent 14.4L)", {"annualBasicDaInr": "2400000.00", "annualHraReceivedInr": "1200000.00", "annualRentPaidInr": "1440000.00", "isMetroCity": "true"}, {"exemptHraInr": 120000000, "taxableHraInr": 0, "monthlyExemptHraInr": 10000000, "tds194IbFlag": true}, "All 3 legs equal 12L -> ₹12L exempt, ₹0 taxable"],
+    ["O24", "Delhi (Metro 50%) entry-level (Basic 3L, HRA 1.2L, Rent 1.2L)", {"annualBasicDaInr": "300000.00", "annualHraReceivedInr": "120000.00", "annualRentPaidInr": "120000.00", "isMetroCity": "true"}, {"cap1ActualHraInr": 12000000, "cap2RentMinus10Inr": 9000000, "cap3CityCapInr": 15000000, "exemptHraInr": 9000000, "taxableHraInr": 3000000, "monthlyExemptHraInr": 750000, "exemptPctBps": 7500, "landlordPanRequired": true}, "min(1.2L, 0.9L, 1.5L) = 90k exempt"],
+    ["O25", "Pune (Non-Metro 40%) entry-level (Basic 3L, HRA 1.2L, Rent 96k)", {"annualBasicDaInr": "300000.00", "annualHraReceivedInr": "120000.00", "annualRentPaidInr": "96000.00", "isMetroCity": "false"}, {"cap2RentMinus10Inr": 6600000, "exemptHraInr": 6600000, "taxableHraInr": 5400000, "monthlyExemptHraInr": 550000, "exemptPctBps": 5500, "landlordPanRequired": false}, "min(1.2L, 66k, 1.2L) = 66k exempt; rent 96k <= 1L so PAN not required"],
+    ["O26", "Chennai (Metro 50%) CXO (Basic 60L, HRA 30L, Rent 24L)", {"annualBasicDaInr": "6000000.00", "annualHraReceivedInr": "3000000.00", "annualRentPaidInr": "2400000.00", "isMetroCity": "true"}, {"cap2RentMinus10Inr": 180000000, "exemptHraInr": 180000000, "taxableHraInr": 120000000, "monthlyExemptHraInr": 15000000, "tds194IbFlag": true}, "min(30L, 18L, 30L) = 18L exempt"],
+    ["O27", "Hyderabad (Non-Metro 40%) CXO (Basic 60L, HRA 30L, Rent 36L)", {"annualBasicDaInr": "6000000.00", "annualHraReceivedInr": "3000000.00", "annualRentPaidInr": "3600000.00", "isMetroCity": "false"}, {"cap3CityCapInr": 240000000, "exemptHraInr": 240000000, "taxableHraInr": 60000000, "monthlyExemptHraInr": 20000000, "tds194IbFlag": true}, "min(30L, 30L, 24L) = 24L exempt"],
+    ["O28", "Minimal Basic ₹1.00 Metro", {"annualBasicDaInr": "1.00", "annualHraReceivedInr": "1.00", "annualRentPaidInr": "1.00", "isMetroCity": "true"}, {"tenPercentBasicInr": 10, "cap2RentMinus10Inr": 90, "cap3CityCapInr": 50, "exemptHraInr": 50, "taxableHraInr": 50, "exemptPctBps": 5000}, "min(100, 90, 50) = 50 paise"],
+    ["O29", "Minimal Basic ₹1.00 Non-Metro", {"annualBasicDaInr": "1.00", "annualHraReceivedInr": "1.00", "annualRentPaidInr": "1.00", "isMetroCity": "false"}, {"tenPercentBasicInr": 10, "cap2RentMinus10Inr": 90, "cap3CityCapInr": 40, "exemptHraInr": 40, "taxableHraInr": 60, "exemptPctBps": 4000}, "min(100, 90, 40) = 40 paise"],
+    ["O30", "HALF_UP rounding on 10% Basic (₹100.05 -> ₹10.01)", {"annualBasicDaInr": "100.05", "annualHraReceivedInr": "100.00", "annualRentPaidInr": "50.00", "isMetroCity": "true"}, {"tenPercentBasicInr": 1001, "cap2RentMinus10Inr": 3999, "cap3CityCapInr": 5003, "exemptHraInr": 3999, "taxableHraInr": 6001}, "10005*10/100=1000.5->1001; 5000-1001=3999"],
+    ["O31", "HALF_UP rounding on 50% Metro cap (₹100.01 -> ₹50.01)", {"annualBasicDaInr": "100.01", "annualHraReceivedInr": "100.00", "annualRentPaidInr": "100.00", "isMetroCity": "true"}, {"tenPercentBasicInr": 1000, "cap3CityCapInr": 5001, "exemptHraInr": 5001, "taxableHraInr": 4999}, "10001*50/100=5000.5->5001 paise"],
+    ["O32", "HALF_UP rounding on 40% Non-Metro cap (₹100.04 -> ₹40.02)", {"annualBasicDaInr": "100.04", "annualHraReceivedInr": "100.00", "annualRentPaidInr": "100.00", "isMetroCity": "false"}, {"tenPercentBasicInr": 1000, "cap3CityCapInr": 4002, "exemptHraInr": 4002, "taxableHraInr": 5998}, "10004*40/100=4001.6->4002 paise"],
+    ["O33", "HALF_UP rounding on monthly exempt/taxable (₹1,00,000 / 12)", {"annualRentPaidInr": "160000.00"}, {"exemptHraInr": 10000000, "taxableHraInr": 14000000, "monthlyExemptHraInr": 833333, "monthlyTaxableHraInr": 1166667}, "10000000/12=833333.33->833333; 14000000/12=1166666.67->1166667"],
+    ["O34", "Kolkata (Metro 50%) mid-career with rent gap (Basic 9L, HRA 3.6L, Rent 2.4L)", {"annualBasicDaInr": "900000.00", "annualHraReceivedInr": "360000.00", "annualRentPaidInr": "240000.00", "isMetroCity": "true"}, {"cap1ActualHraInr": 36000000, "cap2RentMinus10Inr": 15000000, "cap3CityCapInr": 45000000, "exemptHraInr": 15000000, "taxableHraInr": 21000000, "monthlyExemptHraInr": 1250000, "maxPossibleExemptInr": 36000000, "optimalAnnualRentInr": 45000000, "rentGapForMaxExemptInr": 21000000}, "min(3.6L, 1.5L, 4.5L)=1.5L; optimal rent 4.5L, gap 2.1L"]
+  ]
+}

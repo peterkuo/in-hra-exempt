@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="IN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="IN HRA Exemption Calc — offline Indian House Rent Allowance (Section 10(13A) / Rule 2A) minimum-of-3 tax exemption calculator with Metro 50% / Non-Metro 40% split and Landlord PAN > ₹1L/yr check.">
+  <meta name="theme-color" content="#c2410c">
+  <meta name="description" content="Calculate 2026 India House Rent Allowance (HRA) tax exemption offline under Income Tax Act Section 10(13A) &amp; Rule 2A (50% Metro / 40% Non-Metro, Old vs New Tax Regime Sec 115BAC guard, Landlord PAN &gt; ₹1L/yr, and Sec 194-IB TDS check).">
   <meta property="og:type" content="website">
   <meta property="og:title" content="IN HRA Exemption Calc">
-  <meta property="og:description" content="Calculate Indian HRA tax exemption under Section 10(13A) Rule 2A (Metro 50% / Non-Metro 40%) and check Landlord PAN > ₹1L/yr requirement offline.">
-  <title>IN HRA Exemption Calc</title>
+  <meta property="og:description" content="Offline 2026 India HRA tax exemption calculator u/s 10(13A) Rule 2A with Old vs New Tax Regime (Sec 115BAC) guard, Metro 50% / Non-Metro 40%, and Landlord PAN check.">
+  <title>IN HRA Exemption Calc (2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,225 +29,193 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Skip to calculator</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">IN HRA Exemption Calc</strong>
-          <span class="region-badge" data-text="regionBadge">IN Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M5.5 11.5L12 6l6.5 5.5M7.5 10.5V18h9v-7.5M10.5 18v-4h3v4" fill="none"></path>
+          </svg>
+          <strong data-text="appName">IN HRA Exemption Calc</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">Sec 10(13A) · Rule 2A (50%/40%) · Sec 115BAC Guard · Landlord PAN</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help & Rules" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="hi">हिन्दी</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="in-hra-exempt-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">About</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Exempt HRA u/s 10(13A)</span>
-        <span id="statusPill" class="status-pill" data-status="exempt">Exempt HRA active</span>
-      </div>
-      <div class="hero-metric">
-        <output id="exemptValue" dir="ltr">₹0</output>
-        <span class="hero-unit" data-text="perYearUnit">/ yr</span>
-      </div>
-      <div id="exemptSub" class="sub-metric" dir="ltr"></div>
-      <div class="hero-foot">
-        <div class="foot-item">
-          <span class="muted" data-text="taxableHraLabel">Taxable HRA</span>
-          <strong id="taxableValue" class="num" dir="ltr">₹0</strong>
-        </div>
-        <div class="foot-item foot-pan">
-          <span class="muted" data-text="panCheckLabel">Landlord PAN (&gt; ₹1L/yr)</span>
-          <span id="panBadge" class="pan-badge" data-pan="required">Required</span>
-        </div>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">India Sec 10(13A) &amp; Rule 2A (2026): Old Tax Regime Only (New Regime Sec 115BAC = ₹0) · Metro 50% / Non-Metro 40%</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="India HRA Exemption Summary">
+      <div class="ms-item"><span data-text="msExempt">Exempt HRA</span><strong id="msExemptVal">₹1,80,000.00</strong></div>
+      <div class="ms-item"><span data-text="msTaxable">Taxable HRA</span><strong id="msTaxableVal">₹60,000.00</strong></div>
+      <div class="ms-item"><span data-text="msMonthly">Monthly Exempt</span><strong id="msMonthlyVal">₹15,000.00</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="split-row">
-        <div class="field">
-          <span class="label" data-text="periodLabel">Input period</span>
-          <div class="seg-pair" role="group">
-            <button type="button" class="mode-btn" data-period="monthly" data-text="periodMonthly">Monthly</button>
-            <button type="button" class="mode-btn" data-period="annual" data-text="periodAnnual">Annual</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="field">
-        <span class="label" data-text="cityTierLabel">City category (Rule 2A)</span>
-        <div class="mode-row" role="group">
-          <button type="button" class="tier-btn" data-city="metro">
-            <strong data-text="cityMetro">Metro · 50%</strong>
-            <small data-text="cityMetroSub">Delhi, Mumbai, Kolkata, Chennai</small>
-          </button>
-          <button type="button" class="tier-btn" data-city="nonMetro">
-            <strong data-text="cityNonMetro">Non-Metro · 40%</strong>
-            <small data-text="cityNonMetroSub">Bengaluru, Hyderabad, Pune &amp; others</small>
-          </button>
-        </div>
-      </div>
-
-      <div class="inputs-stack">
-        <div class="field">
-          <div class="label-row">
-            <label for="basicInput" class="label" data-text="basicLabel">Basic + DA (₹)</label>
-            <small id="basicAlt" class="muted num" dir="ltr"></small>
-          </div>
-          <div class="stepper">
-            <button id="basicDown" type="button" aria-label="Decrease Basic + DA">−</button>
-            <input id="basicInput" type="number" inputmode="numeric" min="0" max="100000000" step="1000" value="50000">
-            <button id="basicUp" type="button" aria-label="Increase Basic + DA">+</button>
-          </div>
-          <small class="hint" data-text="basicHint">Basic salary + Dearness Allowance (retirement part)</small>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Salary, Rent &amp; Tax Regime (Annual INR)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
         </div>
 
-        <div class="num-grid">
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="metroOld" data-text="presetMetroOld">Metro Old (6L)</button>
+          <button type="button" class="chip" data-preset="nonMetroCap" data-text="presetNonMetroCap">Non-Metro 40%</button>
+          <button type="button" class="chip" data-preset="newRegimeZero" data-text="presetNewRegimeZero">New Regime ₹0</button>
+          <button type="button" class="chip" data-preset="highRentTds" data-text="presetHighRentTds">Bengaluru 18L</button>
+        </div>
+
+        <div class="fields-grid">
           <div class="field">
-            <div class="label-row">
-              <label for="hraInput" class="label" data-text="hraLabel">Actual HRA received (₹)</label>
-              <small id="hraAlt" class="muted num" dir="ltr"></small>
-            </div>
-            <div class="stepper">
-              <button id="hraDown" type="button" aria-label="Decrease HRA">−</button>
-              <input id="hraInput" type="number" inputmode="numeric" min="0" max="100000000" step="500" value="25000">
-              <button id="hraUp" type="button" aria-label="Increase HRA">+</button>
-            </div>
+            <label for="annualBasicDaInr" data-text="lblBasic">Annual Basic + DA (₹)</label>
+            <input id="annualBasicDaInr" name="annualBasicDaInr" type="text" inputmode="decimal" autocomplete="off" value="600000.00">
+            <small class="hint" data-text="hintBasic">Annual Basic Salary + Dearness Allowance (retirement part; 1–500,000,000, ungrouped).</small>
           </div>
-
           <div class="field">
-            <div class="label-row">
-              <label for="rentInput" class="label" data-text="rentLabel">Actual rent paid (₹)</label>
-              <small id="rentAlt" class="muted num" dir="ltr"></small>
-            </div>
-            <div class="stepper">
-              <button id="rentDown" type="button" aria-label="Decrease Rent">−</button>
-              <input id="rentInput" type="number" inputmode="numeric" min="0" max="100000000" step="500" value="22000">
-              <button id="rentUp" type="button" aria-label="Increase Rent">+</button>
-            </div>
+            <label for="annualHraReceivedInr" data-text="lblHra">Annual HRA Received (₹)</label>
+            <input id="annualHraReceivedInr" name="annualHraReceivedInr" type="text" inputmode="decimal" autocomplete="off" value="240000.00">
+            <small class="hint" data-text="hintHra">Actual annual House Rent Allowance received from your employer (0–500,000,000).</small>
+          </div>
+          <div class="field">
+            <label for="annualRentPaidInr" data-text="lblRent">Annual Rent Paid (₹)</label>
+            <input id="annualRentPaidInr" name="annualRentPaidInr" type="text" inputmode="decimal" autocomplete="off" value="240000.00">
+            <small class="hint" data-text="hintRent">Total annual rent paid. Must exceed 10% of Basic+DA for exemption; &gt; ₹1,00,000/yr requires Landlord PAN.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="isMetroCity" data-text="lblCity">City Category (Rule 2A)</label>
+            <select id="isMetroCity" name="isMetroCity">
+              <option value="true" data-text="optMetro" selected>Metro · 50% (4 Cities)</option>
+              <option value="false" data-text="optNonMetro">Non-Metro · 40% (Others)</option>
+            </select>
+            <small class="hint" data-text="hintCity">Rule 2A 50% Metro applies strictly to Delhi, Mumbai, Kolkata &amp; Chennai; Bengaluru, Hyderabad &amp; Pune are 40%.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="taxRegime" data-text="lblRegime">Income Tax Regime</label>
+            <select id="taxRegime" name="taxRegime">
+              <option value="old" data-text="optOldRegime" selected>Old Tax Regime (Eligible)</option>
+              <option value="new" data-text="optNewRegime">New Regime 115BAC (₹0)</option>
+            </select>
+            <small class="hint" data-text="hintRegime">Section 10(13A) HRA exemption is allowed only under the Old Tax Regime; New Regime (Sec 115BAC) gives ₹0.</small>
           </div>
         </div>
-      </div>
-    </section>
 
-    <section class="card chart-card">
-      <div class="chart-head">
-        <h2 class="chart-title" data-text="chartTitle">Rule 2A Minimum-of-3 Breakdown (Annual)</h2>
-        <span class="muted" data-text="chartBindingNote">Lowest bar determines exemption</span>
-      </div>
-
-      <div class="legs-list">
-        <div id="legRowHra" class="leg-row" data-binding="false">
-          <div class="leg-meta">
-            <span class="leg-name" data-text="legActualHra">1. Actual HRA received</span>
-            <span class="leg-right">
-              <span class="binding-pill" data-text="bindingTag" hidden>Lowest</span>
-              <strong id="legValHra" class="num" dir="ltr">₹0</strong>
-            </span>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Save in this browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Clear saved data</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirm clear?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancel</button>
           </div>
-          <div class="leg-track"><div id="legBarHra" class="leg-fill"></div></div>
+        </div>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Section 10(13A) HRA Exemption Breakdown</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copy</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Export CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Share</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Print A4</button>
+          </div>
         </div>
 
-        <div id="legRowRent" class="leg-row" data-binding="false">
-          <div class="leg-meta">
-            <span class="leg-name" data-text="legRentMinus10">2. Rent − 10% of Basic</span>
-            <span class="leg-right">
-              <span class="binding-pill" data-text="bindingTag" hidden>Lowest</span>
-              <strong id="legValRent" class="num" dir="ltr">₹0</strong>
-            </span>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiExempt">Annual Exempt HRA</span>
+            <strong id="kpiExemptVal" class="kpi-value">₹1,80,000.00</strong>
           </div>
-          <div class="leg-track"><div id="legBarRent" class="leg-fill"></div></div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTaxable">Annual Taxable HRA</span>
+            <strong id="kpiTaxableVal" class="kpi-value">₹60,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiMonthly">Monthly Exempt HRA</span>
+            <strong id="kpiMonthlyVal" class="kpi-value">₹15,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiPan">Landlord PAN (&gt; ₹1L/yr)</span>
+            <strong id="kpiPanVal" class="kpi-value">Required</strong>
+          </div>
         </div>
 
-        <div id="legRowCity" class="leg-row" data-binding="false">
-          <div class="leg-meta">
-            <span id="legCityName" class="leg-name" data-text="legCityCapMetro">3. 50% of Basic (Metro)</span>
-            <span class="leg-right">
-              <span class="binding-pill" data-text="bindingTag" hidden>Lowest</span>
-              <strong id="legValCity" class="num" dir="ltr">₹0</strong>
-            </span>
-          </div>
-          <div class="leg-track"><div id="legBarCity" class="leg-fill"></div></div>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Rule 2A Minimum-of-3 Caps &amp; Compliance Checks</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowCap1">1. Actual HRA Received</dt><dd id="rowCap1Val">—</dd></div>
+            <div><dt data-text="rowCap2">2. Rent Paid − 10% of Basic + DA</dt><dd id="rowCap2Val">—</dd></div>
+            <div><dt data-text="rowCap3">3. City Salary Cap (50% / 40%)</dt><dd id="rowCap3Val">—</dd></div>
+            <div><dt data-text="rowTenPct">10% of Basic + DA Floor</dt><dd id="rowTenPctVal">—</dd></div>
+            <div><dt data-text="rowExempt">Exempt HRA u/s 10(13A)</dt><dd id="rowExemptVal">—</dd></div>
+            <div><dt data-text="rowTaxable">Taxable HRA Added to Salary</dt><dd id="rowTaxableVal">—</dd></div>
+            <div><dt data-text="rowMonthly">Monthly Exempt / Taxable</dt><dd id="rowMonthlyVal">—</dd></div>
+            <div><dt data-text="rowExemptPct">Share of HRA Exempt</dt><dd id="rowExemptPctVal">—</dd></div>
+            <div><dt data-text="rowOptimalRent">Optimal Annual Rent for Max Cap</dt><dd id="rowOptimalRentVal">—</dd></div>
+            <div><dt data-text="rowPan">Landlord PAN (Form 12BB, &gt; ₹1L/yr)</dt><dd id="rowPanVal">—</dd></div>
+            <div><dt data-text="rowTds">Tenant TDS u/s 194-IB (&gt; ₹50k/mo)</dt><dd id="rowTdsVal">—</dd></div>
+          </dl>
         </div>
-      </div>
 
-      <p id="insightText" class="insight-box"></p>
-      <p id="tdsNotice" class="tds-note" hidden data-text="insightTds194ib"></p>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard blocked — select and copy the text below:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Close</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
 
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Legal Basis (2026) &amp; Scope Limits</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.incometaxindia.gov.in/Pages/tools/house-rent-allowance-calculator.aspx" target="_blank" rel="noopener noreferrer">Income Tax Department of India — House Rent Allowance (HRA) Exemption Calculator (Section 10(13A) &amp; Rule 2A)</a></li>
+        <li><a href="https://www.incometaxindia.gov.in/" target="_blank" rel="noopener noreferrer">Central Board of Direct Taxes (CBDT) — Section 115BAC New Tax Regime Disallowance, Form 12BB Landlord PAN &amp; Section 194-IB TDS</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <button id="share" type="button" class="share-btn" data-text="share">Share</button>
-
-    <section class="help-section">
-      <h3 data-text="ruleHeading">Section 10(13A) &amp; Rule 2A Rules</h3>
-      <p data-text="ruleFormula"></p>
-      <p data-text="ruleMetroNote"></p>
-      <p data-text="rulePanNote"></p>
-      <p data-text="ruleRegimeNote"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">About</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Close</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>in-hra-exempt-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="in-hra-exempt.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatic online updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Check for updates</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=in-hra-exempt&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

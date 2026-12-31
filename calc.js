@@ -1,112 +1,156 @@
-'use strict';
+/* Auto-generated single-engine calc.js by webapp-kit/tools/compile-calc.mjs (v1.2).
+ * Source of truth: tools/calculator-kit/descriptor.json -> calc-descriptor.js + calc-kit.js.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.inHraExemptCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
+  'use strict';
 
-// Income Tax Act, 1961 — Section 10(13A) read with Rule 2A (Old Tax Regime).
-// CBDT Circular No. 8/2013 & Rule 26C (Form 12BB): Landlord PAN mandatory if annual rent > ₹1,00,000.
-// Section 194-IB: Tenant TDS check if monthly rent > ₹50,000.
-const PAN_ANNUAL_THRESHOLD = 100000;
-const TDS_194IB_MONTHLY_THRESHOLD = 50000;
-const MAX_AMOUNT = 100000000;
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
 
-const DEFAULT_CONFIG = Object.freeze({
-  schemaVersion: 1,
-  period: 'monthly',
-  cityTier: 'metro',
-  annualBasic: 600000,
-  annualHra: 300000,
-  annualRent: 264000
-});
-
-function clampAmount(val, fallback) {
-  const n = Number(val);
-  if (!Number.isFinite(n) || n < 0) return fallback;
-  return Math.min(MAX_AMOUNT, Math.round(n));
-}
-
-function normalizeConfig(raw = {}) {
-  const source = raw && typeof raw === 'object' ? raw : {};
-  return {
-    schemaVersion: 1,
-    period: source.period === 'annual' ? 'annual' : 'monthly',
-    cityTier: source.cityTier === 'nonMetro' ? 'nonMetro' : 'metro',
-    annualBasic: clampAmount(source.annualBasic, DEFAULT_CONFIG.annualBasic),
-    annualHra: clampAmount(source.annualHra, DEFAULT_CONFIG.annualHra),
-    annualRent: clampAmount(source.annualRent, DEFAULT_CONFIG.annualRent)
-  };
-}
-
-function computeHraExemption(rawConfig = {}) {
-  const config = normalizeConfig(rawConfig);
-  const { annualBasic, annualHra, annualRent, cityTier } = config;
-
-  const leg1ActualHra = annualHra;
-  const tenPercentBasic = annualBasic * 0.10;
-  const leg2RentMinus10Pct = Math.max(0, annualRent - tenPercentBasic);
-  const cityRate = cityTier === 'metro' ? 0.50 : 0.40;
-  const leg3CityCap = annualBasic * cityRate;
-
-  const exemptAnnual = Math.min(leg1ActualHra, leg2RentMinus10Pct, leg3CityCap);
-  const taxableAnnual = Math.max(0, annualHra - exemptAnnual);
-
-  const legs = [
-    { key: 'hra', annual: leg1ActualHra },
-    { key: 'rent', annual: leg2RentMinus10Pct },
-    { key: 'city', annual: leg3CityCap }
-  ];
-
-  let bindingLeg = 'hra';
-  const bindingLegs = [];
-  if (annualHra === 0) {
-    bindingLeg = 'hra';
-    bindingLegs.push('hra');
-  } else {
-    for (const leg of legs) {
-      if (Math.abs(leg.annual - exemptAnnual) < 0.01) {
-        bindingLegs.push(leg.key);
-      }
-    }
-    if (bindingLegs.includes('rent')) bindingLeg = 'rent';
-    else if (bindingLegs.includes('hra')) bindingLeg = 'hra';
-    else if (bindingLegs.includes('city')) bindingLeg = 'city';
+  if (!CK || !DESC) {
+    throw new Error('in-hra-exempt: calc-kit.js and calc-descriptor.js must be loaded before calc.js');
   }
 
-  const maxPossibleExemptAnnual = Math.min(leg1ActualHra, leg3CityCap);
-  const optimalAnnualRent = maxPossibleExemptAnnual > 0 ? maxPossibleExemptAnnual + tenPercentBasic : 0;
-  const rentGapAnnual = Math.max(0, optimalAnnualRent - annualRent);
+  const engine = CK.createCalculatorEngine(DESC);
 
-  const panRequired = annualRent > PAN_ANNUAL_THRESHOLD;
-  const monthlyRent = annualRent / 12;
-  const tds194IBApplies = monthlyRent > TDS_194IB_MONTHLY_THRESHOLD;
-  const effectiveExemptPct = annualHra > 0 ? (exemptAnnual / annualHra) * 100 : 0;
+  const LAW_META = Object.freeze({
+    ruleSetId: "in-hra-exempt-2026",
+    region: "IN",
+    taxYear: 2026,
+    effectiveFrom: "2026-01-01",
+    effectiveTo: "2026-12-31",
+    reviewDue: "2027-04-01",
+    authority: "Income Tax Department of India (CBDT) — Income Tax Act 1961 Section 10(13A), Rule 2A, Section 115BAC, Form 12BB & Section 194-IB",
+    officialUrl: "https://www.incometaxindia.gov.in/Pages/tools/house-rent-allowance-calculator.aspx",
+    currency: "INR",
+    timeZone: "Asia/Kolkata"
+  });
 
-  return {
-    config,
-    cityRate,
-    tenPercentBasic,
-    leg1ActualHra,
-    leg2RentMinus10Pct,
-    leg3CityCap,
-    exemptAnnual,
-    exemptMonthly: exemptAnnual / 12,
-    taxableAnnual,
-    taxableMonthly: taxableAnnual / 12,
-    bindingLeg,
-    bindingLegs,
-    maxPossibleExemptAnnual,
-    optimalAnnualRent,
-    rentGapAnnual,
-    panRequired,
-    hasRent: annualRent > 0,
-    tds194IBApplies,
-    effectiveExemptPct
-  };
-}
+  const STORAGE_KEYS = Object.freeze({
+    stateV2: 'in-hra-exempt-state-v2',
+    mirrorV2: 'in-hra-exempt-mirror-v2',
+    optIn: 'in-hra-exempt-optin-v2',
+    optInGen: 'in-hra-exempt-optingen-v2',
+    lang: 'in-hra-exempt-lang-v1'
+  });
 
-if (typeof module !== 'undefined') {
-  module.exports = {
-    PAN_ANNUAL_THRESHOLD,
-    TDS_194IB_MONTHLY_THRESHOLD,
-    DEFAULT_CONFIG,
-    normalizeConfig,
-    computeHraExemption
-  };
-}
+  const DEFAULTS = Object.freeze({
+  "annualBasicDaInr": "600000.00",
+  "annualHraReceivedInr": "240000.00",
+  "annualRentPaidInr": "240000.00",
+  "isMetroCity": "true",
+  "taxRegime": "old"
+});
+
+  const PRESETS = Object.freeze({
+  "metroOld": {
+    "annualBasicDaInr": "600000.00",
+    "annualHraReceivedInr": "240000.00",
+    "annualRentPaidInr": "240000.00",
+    "isMetroCity": "true",
+    "taxRegime": "old"
+  },
+  "nonMetroCap": {
+    "annualBasicDaInr": "600000.00",
+    "annualHraReceivedInr": "300000.00",
+    "annualRentPaidInr": "360000.00",
+    "isMetroCity": "false",
+    "taxRegime": "old"
+  },
+  "newRegimeZero": {
+    "annualBasicDaInr": "600000.00",
+    "annualHraReceivedInr": "240000.00",
+    "annualRentPaidInr": "240000.00",
+    "isMetroCity": "true",
+    "taxRegime": "new"
+  },
+  "highRentTds": {
+    "annualBasicDaInr": "1800000.00",
+    "annualHraReceivedInr": "720000.00",
+    "annualRentPaidInr": "660000.00",
+    "isMetroCity": "false",
+    "taxRegime": "old"
+  }
+});
+
+  const DEFAULT_EVAL_DATE = '2026-06-01';
+
+  function createDefaultRuntimeState() {
+    return { ...DEFAULTS };
+  }
+
+  function normalizeOutputVal(v) {
+    if (typeof v === 'bigint') {
+      const n = Number(v);
+      return Number.isSafeInteger(n) ? n : v.toString();
+    }
+    return v;
+  }
+
+  function evaluate(input, options) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { ok: false, reason: 'invalid-input', errorField: null, errors: [] };
+    }
+    const evalDate = (options && Object.prototype.hasOwnProperty.call(options, 'evaluationDate') && options.evaluationDate !== undefined)
+      ? options.evaluationDate
+      : DEFAULT_EVAL_DATE;
+
+    const res = engine.evaluate(input, { evaluationDate: evalDate });
+    if (!res || !res.actionsAllowed) {
+      const firstErr = Array.isArray(res?.errors) && res.errors.length ? res.errors[0] : null;
+      return {
+        ok: false,
+        reason: res?.reason || firstErr?.code || 'validation-error',
+        errorField: res?.errorField || firstErr?.field || (res?.reason === 'invalid-evaluation-date' ? 'evaluationDate' : null),
+        errors: res?.errors || []
+      };
+    }
+
+    const out = {
+      ok: true,
+      ruleSetId: res.snapshot.ruleSetId,
+      evaluationDate: res.snapshot.evaluationDate
+    };
+    for (const [k, v] of Object.entries(res.snapshot.outputs || {})) {
+      out[k] = normalizeOutputVal(v);
+    }
+    return out;
+  }
+
+  function evaluateRuntimeWithDrafts(state, drafts, options) {
+    const merged = { ...(state || DEFAULTS), ...(drafts || {}) };
+    return evaluate(merged, options);
+  }
+
+  function isValidStateV2(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    for (const k of Object.keys(DEFAULTS)) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+      if (typeof raw[k] !== 'string' && typeof raw[k] !== 'number') return false;
+    }
+    return evaluate(raw).ok === true;
+  }
+
+  return Object.freeze({
+    LAW_META,
+    STORAGE_KEYS,
+    DEFAULTS,
+    PRESETS,
+    DEFAULT_EVAL_DATE,
+    createDefaultRuntimeState,
+    isValidStateV2,
+    compute: evaluate,
+    computeInHraExempt: evaluate,
+    evaluateRuntimeWithDrafts
+  });
+});

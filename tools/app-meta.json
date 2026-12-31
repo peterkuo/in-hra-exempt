@@ -1,0 +1,68 @@
+{
+  "slug": "in-hra-exempt",
+  "region": "IN",
+  "modelFamily": "M06",
+  "defaultLang": "en",
+  "themeColor": "#c2410c",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "IN HRA Exemption Calc",
+  "displayNameZh": "印度 HRA 房租津貼免稅額",
+  "shortName": "IN HRA Exempt",
+  "descriptionEn": "Calculate 2026 India House Rent Allowance (HRA) tax exemption offline under Income Tax Act Section 10(13A) & Rule 2A (50% Metro / 40% Non-Metro, Old vs New Tax Regime Sec 115BAC guard, Landlord PAN > ₹1L/yr, and Sec 194-IB TDS check).",
+  "langs": ["en", "hi", "zh-TW"],
+  "presets": {
+    "metroOld": {
+      "annualBasicDaInr": "600000.00",
+      "annualHraReceivedInr": "240000.00",
+      "annualRentPaidInr": "240000.00",
+      "isMetroCity": "true",
+      "taxRegime": "old"
+    },
+    "nonMetroCap": {
+      "annualBasicDaInr": "600000.00",
+      "annualHraReceivedInr": "300000.00",
+      "annualRentPaidInr": "360000.00",
+      "isMetroCity": "false",
+      "taxRegime": "old"
+    },
+    "newRegimeZero": {
+      "annualBasicDaInr": "600000.00",
+      "annualHraReceivedInr": "240000.00",
+      "annualRentPaidInr": "240000.00",
+      "isMetroCity": "true",
+      "taxRegime": "new"
+    },
+    "highRentTds": {
+      "annualBasicDaInr": "1800000.00",
+      "annualHraReceivedInr": "720000.00",
+      "annualRentPaidInr": "660000.00",
+      "isMetroCity": "false",
+      "taxRegime": "old"
+    }
+  },
+  "directoryNames": {
+    "en": "IN HRA Exemption Calc",
+    "zh-TW": "印度 HRA 房租津貼免稅額",
+    "zh-CN": "印度 HRA 房租津贴免税额",
+    "ja": "インド HRA 家賃非課税枠計算",
+    "ko": "인도 HRA 월세 비과세 계산기",
+    "es": "Calculadora HRA India (exención)",
+    "pt": "Calculadora HRA Índia (isenção)",
+    "fr": "Calculateur HRA Inde (exonération)",
+    "de": "HRA-Steuerfreibetrag-Rechner (Indien)",
+    "it": "Calcolatore esenzione HRA (India)",
+    "ru": "Калькулятор вычета HRA (Индия)",
+    "tr": "Hindistan HRA Vergi Muafiyeti",
+    "ar": "حاسبة إعفاء إيجار HRA (الهند)",
+    "hi": "HRA कर छूट कैलकुलेटर (भारत)",
+    "bn": "ভারতীয় HRA কর ছাড় ক্যালকুলেটর",
+    "id": "Kalkulator Bebas Pajak HRA India",
+    "vi": "Tính miễn thuế thuê nhà HRA Ấn Độ",
+    "th": "คำนวณลดหย่อนค่าเช่า HRA อินเดีย"
+  },
+  "lawScopeZh": "印度所得稅法第 10(13A) 條與 Rule 2A 房屋租金津貼（HRA）三取小免稅額（大都會 50%／非大都會 40%、第 115BAC 條新稅制 ₹0 防呆、年租金 > ₹1,00,000 房東 PAN 與第 194-IB 條 TDS 提醒）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "印度 HRA 房租津貼免稅額 2026 即時試算、新舊稅制防呆、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（年度免稅額、應稅 HRA、每月免稅額）與完整明細",
+  "phoneReasonZh": "行動裝置快速試算印度 HRA 免稅額、新舊稅制差異與房東 PAN 門檻",
+  "desktopReasonZh": "桌面瀏覽器核對 Section 10(13A) / Rule 2A 三項上限明細、Form 12BB 規定與 A4 列印存檔"
+}

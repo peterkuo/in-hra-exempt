@@ -1,0 +1,247 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": null,
+    "grouped": [
+      "600,000.00",
+      null
+    ],
+    "min": "100",
+    "max": "50000000000",
+    "extra": [
+      [
+        "600000",
+        60000000
+      ],
+      [
+        "600000.00",
+        60000000
+      ],
+      [
+        "123456.78",
+        12345678
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "600000.123",
+        null
+      ]
+    ],
+    "basis": "IN-HRA-BASIC: Strict positive INR Basic+DA parser (1.00..500000000.00, 2dp paise, ungrouped, unsigned)"
+  },
+  "fields": {
+    "annualBasicDaField": {
+      "field": "annualBasicDaInr",
+      "outputId": "cap3CityCapInr",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "600000.00",
+        30000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0.00",
+          null
+        ],
+        [
+          "-100.00",
+          null
+        ],
+        [
+          "500000000.01",
+          null
+        ],
+        [
+          "600,000.00",
+          null
+        ],
+        [
+          "600000.123",
+          null
+        ]
+      ],
+      "basis": "Annual Basic + DA in INR (1.00..500000000.00, ungrouped, <=2dp)"
+    },
+    "annualHraField": {
+      "field": "annualHraReceivedInr",
+      "outputId": "cap1ActualHraInr",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "150000.00",
+        15000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "500000000.01",
+          null
+        ],
+        [
+          "240,000.00",
+          null
+        ],
+        [
+          "240000.123",
+          null
+        ]
+      ],
+      "basis": "Annual HRA received in INR (0.00..500000000.00, ungrouped, <=2dp)"
+    },
+    "annualRentField": {
+      "field": "annualRentPaidInr",
+      "outputId": "cap2RentMinus10Inr",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "240000.00",
+        18000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "500000000.01",
+          null
+        ],
+        [
+          "240,000.00",
+          null
+        ],
+        [
+          "240000.123",
+          null
+        ]
+      ],
+      "basis": "Annual rent paid in INR (0.00..500000000.00, ungrouped, <=2dp)"
+    },
+    "isMetroCityField": {
+      "field": "isMetroCity",
+      "outputId": "cityRatePct",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "false",
+        40
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "metro",
+          null
+        ],
+        [
+          "yes",
+          null
+        ]
+      ],
+      "basis": "Rule 2A Metro city enum (true / false)"
+    },
+    "taxRegimeField": {
+      "field": "taxRegime",
+      "outputId": "exemptHraInr",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "new",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "default",
+          null
+        ],
+        [
+          "115bac",
+          null
+        ]
+      ],
+      "basis": "Tax regime enum (old / new — Sec 115BAC disallows HRA exemption)"
+    }
+  },
+  "boundaries": {
+    "rent10PctThreshold": {
+      "field": "annualRentPaidInr",
+      "outputId": "exemptHraInr",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "59999.99",
+        0
+      ],
+      "at": [
+        "60000.00",
+        0
+      ],
+      "after": [
+        "60000.01",
+        1
+      ],
+      "basis": "Rule 2A 10% Basic+DA threshold (₹60,000 on ₹6,00,000 Basic): <= ₹60,000 yields ₹0 exempt; ₹60,000.01 yields ₹0.01 exempt"
+    },
+    "landlordPanCliff": {
+      "field": "annualRentPaidInr",
+      "outputId": "landlordPanRequired",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "99999.99",
+        false
+      ],
+      "at": [
+        "100000.00",
+        false
+      ],
+      "after": [
+        "100000.01",
+        true
+      ],
+      "basis": "CBDT Circular 8/2013 & Form 12BB: Landlord PAN mandatory strictly when annual rent > ₹1,00,000.00"
+    },
+    "tds194IbCliff": {
+      "field": "annualRentPaidInr",
+      "outputId": "tds194IbFlag",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "599999.99",
+        false
+      ],
+      "at": [
+        "600000.00",
+        false
+      ],
+      "after": [
+        "600000.01",
+        true
+      ],
+      "basis": "Section 194-IB tenant TDS note: triggered strictly when annual rent > ₹6,00,000.00 (> ₹50,000/month)"
+    }
+  }
+}

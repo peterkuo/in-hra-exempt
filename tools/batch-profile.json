@@ -1,0 +1,69 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "IN-HRA-BASIC: Strict positive INR Basic+DA parser (1.00..500000000.00, 2dp paise, ungrouped, unsigned)",
+      "regional": true
+    },
+    "annualBasicDaField": {
+      "kind": "field",
+      "basis": "Annual Basic + DA in INR (1.00..500000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "annualHraField": {
+      "kind": "field",
+      "basis": "Annual HRA received in INR (0.00..500000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "annualRentField": {
+      "kind": "field",
+      "basis": "Annual rent paid in INR (0.00..500000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "isMetroCityField": {
+      "kind": "field",
+      "basis": "Rule 2A Metro city enum (true / false)",
+      "regional": true
+    },
+    "taxRegimeField": {
+      "kind": "field",
+      "basis": "Tax regime enum (old / new — Sec 115BAC disallows HRA exemption)",
+      "regional": true
+    },
+    "rent10PctThreshold": {
+      "kind": "boundary",
+      "basis": "Rule 2A 10% Basic+DA threshold (₹60,000 on ₹6,00,000 Basic): <= ₹60,000 yields ₹0 exempt; ₹60,000.01 yields ₹0.01 exempt",
+      "regional": true
+    },
+    "landlordPanCliff": {
+      "kind": "boundary",
+      "basis": "CBDT Circular 8/2013 & Form 12BB: Landlord PAN mandatory strictly when annual rent > ₹1,00,000.00",
+      "regional": true
+    },
+    "tds194IbCliff": {
+      "kind": "boundary",
+      "basis": "Section 194-IB tenant TDS note: triggered strictly when annual rent > ₹6,00,000.00 (> ₹50,000/month)",
+      "regional": true
+    }
+  }
+}
